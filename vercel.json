@@ -4,12 +4,10 @@
     "api/index.mjs": {
       "includeFiles": "{contracts/**,node_modules/@primuslabs/zktls-core-sdk/dist/algorithm/**}",
       "maxDuration": 60
+    },
+    "server.mjs": {
+      "includeFiles": "{public/**,contracts/**,node_modules/@primuslabs/zktls-core-sdk/dist/algorithm/**}",
+      "maxDuration": 60
     }
-  },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index.mjs"
-    }
-  ]
+  }
 }
