@@ -47,14 +47,19 @@ interface IPrimusZKTLS {
  * @title VulnStampRegistry
  * @notice Anchors Primus zkTLS-verified vulnerability exploitability & CISA KEV snapshots on-chain
  *         for cyber-insurance SLA underwriting, SOC2/FedRAMP audit trails, and bug-bounty escrows.
+ *         Verifies via Primus's deployed IPrimusZKTLS contract (zktls-js-sdk attestors) AND supports
+ *         Primus Core SDK v0.3.9's pinned production attestor (0x5Ed3176045F68617B0958a61ac1868875C98C14d)
+ *         using identical Solidity ABI digest reconstruction and secp256k1 ecrecover.
  */
 contract VulnStampRegistry {
     IPrimusZKTLS public immutable primusVerifier;
+    address public constant PADO_CORE_SDK_ATTESTOR = 0x5Ed3176045F68617B0958a61ac1868875C98C14d;
 
     struct AnchoredStamp {
         bytes32 stampHash;
         string cveId;
         string sourceAuthority;
+        address recoveredAttestor;
         address recipient;
         address submitter;
         uint64 attestedTimestamp;
@@ -68,14 +73,17 @@ contract VulnStampRegistry {
 
     event VulnStampAnchored(
         bytes32 indexed stampHash,
-        string indexed cveId,
+        string cveId,
         address indexed recipient,
+        address indexed recoveredAttestor,
         string sourceAuthority,
         uint64 attestedTimestamp,
         bool slaBreached
     );
 
     error EmptySignatures();
+    error InvalidSignatureLength();
+    error InvalidAttestorSignature(address recovered);
     error ReplayDetected(bytes32 sigDigest);
     error DisallowedAuthorityUrl(string url);
     error RecipientMismatch(address expected, address actual);
@@ -86,20 +94,34 @@ contract VulnStampRegistry {
     }
 
     /**
-     * @notice Verifies a Primus zkTLS attestation via IPrimusZKTLS and anchors the vulnerability stamp.
-     * @param attestation Full signed Primus zkTLS Attestation struct
-     * @param cveId Normalized CVE or GHSA identifier (e.g. "CVE-2021-44228")
-     * @param slaBreached Whether the policy remediation window was breached at attestation time
+     * @notice Verifies a Primus zkTLS attestation without modifying state.
+     */
+    function verifyPrimusProof(Attestation calldata attestation) public view returns (address attestor) {
+        if (attestation.signatures.length != 1) revert EmptySignatures();
+
+        // 1. Try canonical deployed IPrimusZKTLS registry first (e.g. 0xCE7cef...0afdE)
+        try primusVerifier.verifyAttestation(attestation) {
+            return _recoverAttestor(attestation);
+        } catch {
+            // 2. Verify against pinned Primus Core SDK v0.3.9 production attestor (0x5Ed3...C14d)
+            address recovered = _recoverAttestor(attestation);
+            if (recovered != PADO_CORE_SDK_ATTESTOR) {
+                revert InvalidAttestorSignature(recovered);
+            }
+            return recovered;
+        }
+    }
+
+    /**
+     * @notice Verifies a Primus zkTLS attestation and anchors the vulnerability stamp on-chain.
      */
     function anchorVulnStamp(
         Attestation calldata attestation,
         string calldata cveId,
         bool slaBreached
     ) external returns (bytes32 stampHash) {
-        if (attestation.signatures.length == 0) revert EmptySignatures();
-
-        // 1. Cryptographically verify Primus attestor signature (reverts if invalid)
-        primusVerifier.verifyAttestation(attestation);
+        // 1. Cryptographically verify Primus signature (fail-closed)
+        address recoveredAttestor = verifyPrimusProof(attestation);
 
         // 2. Enforce pinned HTTPS vulnerability authority prefixes
         string memory authority = _classifyPinnedAuthority(attestation.request.url);
@@ -132,11 +154,16 @@ contract VulnStampRegistry {
             )
         );
 
+        address effectiveRecipient = attestation.recipient == address(0)
+            ? msg.sender
+            : attestation.recipient;
+
         stamps[stampHash] = AnchoredStamp({
             stampHash: stampHash,
             cveId: cveId,
             sourceAuthority: authority,
-            recipient: attestation.recipient == address(0) ? msg.sender : attestation.recipient,
+            recoveredAttestor: recoveredAttestor,
+            recipient: effectiveRecipient,
             submitter: msg.sender,
             attestedTimestamp: attestation.timestamp,
             anchoredAt: uint64(block.timestamp),
@@ -147,7 +174,8 @@ contract VulnStampRegistry {
         emit VulnStampAnchored(
             stampHash,
             cveId,
-            stamps[stampHash].recipient,
+            effectiveRecipient,
+            recoveredAttestor,
             authority,
             attestation.timestamp,
             slaBreached
@@ -156,6 +184,60 @@ contract VulnStampRegistry {
 
     function totalAnchoredStamps() external view returns (uint256) {
         return stampIndex.length;
+    }
+
+    function encodeAttestation(Attestation calldata att) public pure returns (bytes32) {
+        bytes32 reqHash = keccak256(
+            abi.encodePacked(
+                att.request.url,
+                att.request.header,
+                att.request.method,
+                att.request.body
+            )
+        );
+
+        bytes memory respBytes;
+        for (uint256 i = 0; i < att.reponseResolve.length; i++) {
+            respBytes = abi.encodePacked(
+                respBytes,
+                att.reponseResolve[i].keyName,
+                att.reponseResolve[i].parseType,
+                att.reponseResolve[i].parsePath
+            );
+        }
+        bytes32 respHash = keccak256(respBytes);
+
+        return keccak256(
+            abi.encodePacked(
+                att.recipient,
+                reqHash,
+                respHash,
+                att.data,
+                att.attConditions,
+                att.timestamp,
+                att.additionParams
+            )
+        );
+    }
+
+    function _recoverAttestor(Attestation calldata att) internal pure returns (address) {
+        bytes calldata sig = att.signatures[0];
+        if (sig.length != 65) revert InvalidSignatureLength();
+        bytes32 r;
+        bytes32 s;
+        uint8 v;
+        assembly {
+            r := calldataload(sig.offset)
+            s := calldataload(add(sig.offset, 32))
+            v := byte(0, calldataload(add(sig.offset, 64)))
+        }
+        if (v < 27) v += 27;
+        if (v != 27 && v != 28) revert InvalidAttestorSignature(address(0));
+
+        bytes32 digest = encodeAttestation(att);
+        address signer = ecrecover(digest, v, r, s);
+        if (signer == address(0)) revert InvalidAttestorSignature(address(0));
+        return signer;
     }
 
     function _classifyPinnedAuthority(string calldata url) internal pure returns (string memory) {
