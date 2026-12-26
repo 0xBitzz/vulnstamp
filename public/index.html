@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VulnStamp — Cryptographic Zero-Day & Cyber-Insurance SLA Proof Ledger | Powered by Primus zkTLS</title>
+  <meta
+    name="description"
+    content="Turn live FIRST EPSS, NIST NVD, CISA KEV, and GitHub Security Advisory HTTPS responses into ECDSA-verified Primus zkTLS cryptographic receipts and cyber-insurance SLA verdicts."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Trust Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M14 2.5L23.5 6.7V13.8C23.5 19.7 19.4 24.4 14 25.8C8.6 24.4 4.5 19.7 4.5 13.8V6.7L14 2.5Z" stroke="currentColor" stroke-width="2.1"/>
+            <path d="M10.2 14.1L12.9 16.8L18.2 11.3" stroke="#FF5A1F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            VulnStamp
+            <span class="primus-pill">Powered by Primus zkTLS</span>
+          </div>
+          <div class="brand-subtitle">Zero-Day Exploitability &amp; Cyber-Insurance SLA Proof Ledger</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnSdkStatus" class="btn btn-chip" type="button" title="Inspect Primus Core SDK v0.3.9 runtime">
+          <span id="sdkDot" class="status-dot warn"></span>
+          <span id="sdkBadgeText">Checking Primus SDK…</span>
+        </button>
+        <button id="btnOpenVerifyModal" class="btn btn-secondary" type="button">
+          Verify JSON
+        </button>
+        <button id="btnOpenContractModal" class="btn btn-ghost" type="button">
+          Solidity Verifier
+        </button>
+        <button id="btnConnectWallet" class="btn btn-outline-accent" type="button">
+          <span id="walletBtnLabel">Bind Auditor / Wallet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Hero Strip -->
+    <section class="hero-card">
+      <div class="hero-copy">
+        <div class="eyebrow">PRIMUS LABS ZKTLS CORE SDK v0.3.9 · PROXYTLS WASM + SOLIDITY IPRIMUSZKTLS</div>
+        <h1>Prove what a CVE scored—and when a patch SLA started.</h1>
+        <p>
+          CVSS severities, FIRST.org EPSS exploit probabilities, and CISA Known Exploited Vulnerabilities (KEV) listings change retroactively—while screenshots fail in SOC 2 audits and cyber-insurance claim disputes.
+          <strong>VulnStamp</strong> attests official HTTPS vulnerability feeds into portable, ECDSA-verified receipts.
+        </p>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-tile">
+          <span class="metric-label">Cryptographic Audit</span>
+          <strong class="metric-val">12 / 12</strong>
+          <span class="metric-sub">secp256k1 + ABI checks</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Pinned Authorities</span>
+          <strong class="metric-val">4 Feeds</strong>
+          <span class="metric-sub">EPSS · NVD/KEV · GHSA · OSV</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">SLA Frameworks</span>
+          <strong class="metric-val">5 Policies</strong>
+          <span class="metric-sub">CISA · Cyber-Ins · PCI · SOC2</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Sealed Proofs</span>
+          <strong id="metricStampCount" class="metric-val">0</strong>
+          <span class="metric-sub" id="metricStorageMode">Durable Ledger</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left / Primary Guided 3-Step Workflow -->
+      <div class="workflow-col">
+        <!-- STEP 1: Pick CVE & Inspect Live Multi-Authority Intel -->
+        <section class="panel" aria-labelledby="step1Heading">
+          <div class="panel-header">
+            <div>
+              <span class="step-tag">STEP 01 · TARGET &amp; AUTHORITY</span>
+              <h2 id="step1Heading">Select Vulnerability &amp; Attestation Source</h2>
+            </div>
+            <span id="intelModeBadge" class="mode-badge unverified">LIVE INTEL PREVIEW · 0 QUOTA USED</span>
+          </div>
+
+          <div class="curated-grid" id="curatedGrid" role="list" aria-label="Curated high-impact CVEs">
+            <!-- Populated dynamically -->
+          </div>
+
+          <form id="vulnLookupForm" class="lookup-bar">
+            <div class="input-wrap">
+              <label for="vulnIdInput" class="sr-only">CVE or GHSA Identifier</label>
+              <input
+                id="vulnIdInput"
+                type="text"
+                value="CVE-2021-44228"
+                placeholder="Enter any CVE-YYYY-NNNN or GHSA-xxxx-xxxx-xxxx…"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <button id="btnFetchIntel" class="btn btn-secondary" type="submit">
+              Inspect Live Feeds
+            </button>
+          </form>
+
+          <!-- Live Multi-Source Intelligence Summary -->
+          <div id="liveIntelCard" class="intel-card">
+            <div class="intel-header">
+              <div>
+                <div class="intel-id-row">
+                  <span id="intelCveId" class="mono-badge">CVE-2021-44228</span>
+                  <span id="intelKevBadge" class="kev-badge hidden">CISA KEV MANDATE</span>
+                  <span id="intelGhsaBadge" class="mono-tag hidden"></span>
+                </div>
+                <h3 id="intelTitle">Loading live vulnerability intelligence…</h3>
+              </div>
+              <div class="score-cluster">
+                <div class="score-box">
+                  <span class="score-caption">NIST CVSS</span>
+                  <strong id="intelCvssVal">—</strong>
+                  <span id="intelCvssSev" class="score-sub">—</span>
+                </div>
+                <div class="score-box accent">
+                  <span class="score-caption">FIRST EPSS (30d)</span>
+                  <strong id="intelEpssVal">—</strong>
+                  <span id="intelEpssPct" class="score-sub">—</span>
+                </div>
+              </div>
+            </div>
+            <p id="intelDesc" class="intel-desc"></p>
+            <div id="intelMetaRow" class="intel-meta-row"></div>
+          </div>
+
+          <!-- Authority Source Selector -->
+          <div class="authority-section">
+            <div class="section-label">Choose Pinned HTTPS Authority to Attest via Primus <code>proxytls</code></div>
+            <div class="source-tabs" id="sourceSelector">
+              <button type="button" class="source-btn active" data-source="epss">
+                <strong>FIRST.org EPSS</strong>
+                <span>api.first.org · ~210B fast JSON</span>
+              </button>
+              <button type="button" class="source-btn" data-source="nvd">
+                <strong>NIST NVD + CISA KEV</strong>
+                <span>services.nvd.nist.gov · CVSS + KEV</span>
+              </button>
+              <button type="button" class="source-btn" data-source="ghsa">
+                <strong>GitHub Advisory</strong>
+                <span>api.github.com · Patched versions</span>
+              </button>
+              <button type="button" class="source-btn" data-source="osv">
+                <strong>Google OSV.dev</strong>
+                <span>api.osv.dev · Upstream package DB</span>
+              </button>
+            </div>
+            <div class="endpoint-preview">
+              <span class="endpoint-method">GET</span>
+              <code id="previewEndpointUrl">https://api.first.org/data/v1/epss?cve=CVE-2021-44228</code>
+              <span class="cipher-tag">TLS 1.2 · ECDHE-RSA-AES128-GCM-SHA256</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: Configure SLA Policy & Mint Primus zkTLS Proof -->
+        <section class="panel" aria-labelledby="step2Heading">
+          <div class="panel-header">
+            <div>
+              <span class="step-tag">STEP 02 · POLICY &amp; ATTESTATION</span>
+              <h2 id="step2Heading">Configure Cyber-Insurance SLA &amp; Mint zkTLS Stamp</h2>
+            </div>
+            <div class="preset-pills">
+              <button type="button" class="pill-btn" data-preset="compliant">48h Patched (Pass)</button>
+              <button type="button" class="pill-btn" data-preset="open">Unpatched Today</button>
+              <button type="button" class="pill-btn" data-preset="breach">90d Delayed Breach</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="policySelect">Compliance / Underwriting Policy</label>
+              <select id="policySelect">
+                <option value="cyber-insurance-ransomware">Cyber-Insurance Zero-Day &amp; Ransomware Rider (48h KEV / 7d Crit)</option>
+                <option value="cisa-bod-22-01">CISA BOD 22-01 / FedRAMP Mandate (14d KEV / 30d Crit)</option>
+                <option value="pci-dss-v4">PCI-DSS v4.0 Req 6.3.3 (30d Critical &amp; High)</option>
+                <option value="soc2-enterprise">SOC 2 Type II Enterprise SLA (7d KEV / 14d Crit)</option>
+                <option value="eu-nis2-dora">EU DORA / NIS2 Critical Infra (72h KEV / 14d Crit)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="exposureSelect">Affected Asset Exposure</label>
+              <select id="exposureSelect">
+                <option value="internet-facing">Internet-Facing Edge / Public API (1.0x window)</option>
+                <option value="internal-segmented">Internal VPC / Segmented Host (1.5x non-KEV)</option>
+                <option value="compensating-control">WAF / Virtual Patch Documented (Reduced Haircut)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="limitInput">Cyber Policy Coverage Limit (USD)</label>
+              <input id="limitInput" type="number" min="10000" step="50000" value="1000000" />
+            </div>
+
+            <div class="field">
+              <label for="noticeStartInput">Vulnerability Notice / KEV Clock Start (UTC)</label>
+              <input id="noticeStartInput" type="datetime-local" />
+            </div>
+
+            <div class="field">
+              <label for="remediatedInput">Patch / Mitigation Timestamp (leave empty if unpatched)</label>
+              <input id="remediatedInput" type="datetime-local" />
+            </div>
+
+            <div class="field">
+              <label>Bound Auditor Identity (<code>recipient</code> + <code>stampContextHash</code>)</label>
+              <div class="identity-readout" id="identityReadout">
+                guest · 0x0000…0000
+              </div>
+            </div>
+          </div>
+
+          <div class="mint-action-bar">
+            <div class="mint-note">
+              <strong id="mintReadyTitle">Primus zkTLS Attestation Pipeline</strong>
+              <span id="mintReadySub">Solves single-use browser SHA-256 PoW → runs PrimusCoreTLS(proxytls) → enforces 12-point ECDSA check.</span>
+            </div>
+            <div class="mint-buttons">
+              <button id="btnRecalcSla" type="button" class="btn btn-secondary">
+                Recalculate SLA
+              </button>
+              <button id="btnMintStamp" type="button" class="btn btn-primary">
+                <span id="mintBtnText">Stamp Live zkTLS Proof</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="mintFeedback" class="feedback-banner hidden" role="status"></div>
+        </section>
+
+        <!-- STEP 3: Inspect Verdict, 12-Point Cryptographic Proof & Risk Drift -->
+        <section class="panel" aria-labelledby="step3Heading">
+          <div class="panel-header">
+            <div>
+              <span class="step-tag">STEP 03 · VERDICT &amp; EVIDENCE</span>
+              <h2 id="step3Heading">SLA Verdict, 12-Point ECDSA Audit &amp; Risk-Drift Studio</h2>
+            </div>
+            <div class="receipt-actions">
+              <span id="activeReceiptBadge" class="mode-badge unverified">UNATTESTED SIMULATION</span>
+              <button id="btnDownloadJson" type="button" class="btn btn-secondary btn-sm" disabled>
+                Download .json Receipt
+              </button>
+            </div>
+          </div>
+
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="tabSla" role="tab">SLA &amp; Insurance Verdict</button>
+            <button type="button" class="tab-btn" data-tab="tabAudit" role="tab">12-Point Crypto Check</button>
+            <button type="button" class="tab-btn" data-tab="tabDrift" role="tab">Retroactive Drift Simulator</button>
+            <button type="button" class="tab-btn" data-tab="tabRaw" role="tab">Signed JSON &amp; Calldata</button>
+          </div>
+
+          <!-- TAB 1: SLA & Cyber-Insurance Verdict -->
+          <div id="tabSla" class="tab-pane active">
+            <div id="slaVerdictBanner" class="verdict-banner">
+              <div>
+                <div class="verdict-kicker" id="slaPolicyTitle">CYBER-INSURANCE ZERO-DAY &amp; RANSOMWARE RIDER</div>
+                <h3 id="slaVerdictHeading">Evaluating remediation window…</h3>
+                <p id="slaVerdictSummary"></p>
+              </div>
+              <div class="payout-card">
+                <span class="payout-label">Eligible Cyber Claim Payout</span>
+                <strong id="slaEligiblePayout">$1,000,000</strong>
+                <span id="slaHaircutNote" class="payout-sub">0% SLA penalty</span>
+              </div>
+            </div>
+
+            <div class="sla-stats-grid">
+              <div class="stat-box">
+                <span>Classified Risk Tier</span>
+                <strong id="slaTierVal">—</strong>
+              </div>
+              <div class="stat-box">
+                <span>Mandated Patch Window</span>
+                <strong id="slaWindowVal">—</strong>
+              </div>
+              <div class="stat-box">
+                <span>SLA Deadline (UTC)</span>
+                <strong id="slaDeadlineVal" class="mono-sm">—</strong>
+              </div>
+              <div class="stat-box">
+                <span>Elapsed / Overrun</span>
+                <strong id="slaElapsedVal">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: 12-Point Cryptographic Audit -->
+          <div id="tabAudit" class="tab-pane hidden">
+            <div id="auditTopNotice" class="audit-summary-bar">
+              <div>
+                <strong id="auditHeadline">No Sealed zkTLS Receipt Selected Yet</strong>
+                <p id="auditSubline">Mint a live stamp above, pick a sealed receipt from the ledger, or test our standalone verifier with the official Primus signed fixture.</p>
+              </div>
+              <button id="btnReverifyActive" type="button" class="btn btn-secondary btn-sm" disabled>
+                Re-Run 12-Point Check
+              </button>
+            </div>
+            <div id="auditChecklist" class="checklist-grid"></div>
+          </div>
+
+          <!-- TAB 3: Retroactive Score / KEV Drift Simulator -->
+          <div id="tabDrift" class="tab-pane hidden">
+            <p class="pane-intro">
+              Insurers and auditors often judge past incidents using <em>today's</em> escalated CVSS/EPSS or CISA KEV status. Compare an incident-date baseline against the current snapshot to prove retroactive score drift:
+            </p>
+            <div class="drift-inputs">
+              <div class="field">
+                <label for="driftBaseCvss">Baseline CVSS at Incident</label>
+                <input id="driftBaseCvss" type="number" step="0.1" min="0" max="10" value="6.5" />
+              </div>
+              <div class="field">
+                <label for="driftBaseEpss">Baseline EPSS % at Incident</label>
+                <input id="driftBaseEpss" type="number" step="0.1" min="0" max="100" value="1.2" />
+              </div>
+              <div class="field">
+                <label for="driftBaseKev">Baseline CISA KEV Status</label>
+                <select id="driftBaseKev">
+                  <option value="false">Not in CISA KEV at baseline</option>
+                  <option value="true">Already in CISA KEV at baseline</option>
+                </select>
+              </div>
+              <div class="field field-btn">
+                <button id="btnRunDrift" type="button" class="btn btn-secondary">
+                  Compare Against Current CVE
+                </button>
+              </div>
+            </div>
+            <div id="driftResultCard" class="drift-result"></div>
+          </div>
+
+          <!-- TAB 4: Raw JSON & On-Chain Solidity Calldata -->
+          <div id="tabRaw" class="tab-pane hidden">
+            <div class="raw-toolbar">
+              <span>Portable Primus Attestation Envelope &amp; <code>VulnStampRegistry.sol</code> Tuple</span>
+              <button id="btnCopyRawJson" type="button" class="btn btn-ghost btn-sm">Copy JSON</button>
+            </div>
+            <pre id="rawJsonViewer" class="code-block">// Select or mint a Primus zkTLS stamp to inspect the signed envelope and Solidity calldata.</pre>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar: Sealed Ledger & Security Architecture -->
+      <aside class="sidebar-col">
+        <section class="panel">
+          <div class="panel-header compact">
+            <div>
+              <span class="step-tag">DURABLE LEDGER</span>
+              <h2>Sealed zkTLS Receipts</h2>
+            </div>
+            <button id="btnRefreshLedger" type="button" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div id="ledgerList" class="ledger-list">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <section class="panel security-card">
+          <span class="step-tag">5-LAYER HARDENING</span>
+          <h3>Production Security Controls</h3>
+          <ul class="sec-list">
+            <li>
+              <strong>Pinned ECDSA Signer</strong>
+              <span>Fail-closed recovery against Primus <code>0x5Ed3…C14d</code></span>
+            </li>
+            <li>
+              <strong>SSRF Authority Allowlist</strong>
+              <span>Blocks private IPs, ports, redirects &amp; unpinned hosts</span>
+            </li>
+            <li>
+              <strong>Anti-Replay Digest Lock</strong>
+              <span>Duplicate attestation digests rejected with <code>HTTP 409</code></span>
+            </li>
+            <li>
+              <strong>SHA-256 Browser PoW</strong>
+              <span>Single-use HMAC challenge guards Primus App quota</span>
+            </li>
+            <li>
+              <strong>Honest Trust Domains</strong>
+              <span>Unattested live previews &amp; test fixtures never earn verified badges</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- MODAL 1: Standalone 12-Point JSON Proof Verifier -->
+  <div id="verifyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="verifyModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="step-tag">FAIL-CLOSED STANDALONE AUDITOR</span>
+          <h2 id="verifyModalTitle">Independent 12-Point Primus zkTLS JSON Verifier</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="verifyModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Paste or upload any exported <code>.json</code> VulnStamp receipt—or load the official Primus Labs signed reference vector—to re-compute Solidity ABI packing and recover the secp256k1 ECDSA attestor address independently.
+        </p>
+        <div class="verifier-toolbar">
+          <button id="btnLoadActiveIntoVerifier" type="button" class="btn btn-secondary btn-sm">
+            Load Active Stamp
+          </button>
+          <button id="btnLoadOfficialFixture" type="button" class="btn btn-secondary btn-sm">
+            Load Official Primus Signed Fixture
+          </button>
+          <button id="btnTamperSignature" type="button" class="btn btn-danger-outline btn-sm">
+            Mutate 1 Byte (Tamper Test)
+          </button>
+          <label class="btn btn-ghost btn-sm file-label">
+            Upload .json
+            <input id="fileUploadJson" type="file" accept=".json,application/json" hidden />
+          </label>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="chkAllowTestSigner" type="checkbox" />
+          <span>Allow official Primus historical test signer (<code>0xe02b…0A73</code>) &amp; non-CVE URL for reference fixture inspection</span>
+        </label>
+
+        <textarea
+          id="verifierJsonInput"
+          class="verifier-textarea"
+          rows="10"
+          spellcheck="false"
+          placeholder='Paste full VulnStamp receipt JSON or Primus Attestation envelope here...'
+        ></textarea>
+
+        <div class="verifier-run-row">
+          <button id="btnRunStandaloneVerify" type="button" class="btn btn-primary">
+            Run 12-Point Cryptographic Verification
+          </button>
+        </div>
+
+        <div id="standaloneVerifyResult" class="standalone-result hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Primus SDK Runtime & Solidity Verifier Inspector -->
+  <div id="contractModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="contractModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="step-tag">ON-CHAIN &amp; RUNTIME ARCHITECTURE</span>
+          <h2 id="contractModalTitle">Primus SDK Status &amp; <code>VulnStampRegistry.sol</code></h2>
+        </div>
+        <button type="button" class="modal-close" data-close="contractModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="sdkInspectorGrid" class="sdk-grid"></div>
+        <div class="raw-toolbar" style="margin-top: 16px;">
+          <span>contracts/VulnStampRegistry.sol (Base &amp; Base Sepolia Verifier: <code>0xCE7cefB3B5A7eB44B59F60327A53c9Ce53B0afdE</code>)</span>
+          <button id="btnCopyContract" type="button" class="btn btn-ghost btn-sm">Copy Solidity</button>
+        </div>
+        <pre id="contractCodeViewer" class="code-block">Loading contract…</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Auditor / Wallet Session Binding -->
+  <div id="walletModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="step-tag">CONTEXT BINDING</span>
+          <h2 id="walletModalTitle">Bind EVM Wallet or Auditor Handle</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="walletModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Binding an identity embeds your verified EVM address into <code>attestation.recipient</code> and hashes your handle into <code>additionParams.stampContextHash</code>.
+        </p>
+        <button id="btnSignEvmWallet" type="button" class="btn btn-primary" style="width: 100%; margin-bottom: 14px;">
+          Connect &amp; Verify EVM Wallet (MetaMask / Rabby / Bitget)
+        </button>
+        <div class="divider-text">or bind an auditor / SOC team handle</div>
+        <div class="lookup-bar" style="margin-top: 10px;">
+          <input id="auditorHandleInput" type="text" placeholder="e.g. soc2-auditor-acme or 0x..." />
+          <button id="btnSaveAuditorHandle" type="button" class="btn btn-secondary">Apply</button>
+        </div>
+        <button id="btnClearIdentity" type="button" class="btn btn-ghost btn-sm" style="margin-top: 10px;">
+          Reset to Guest
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer container">
+    <span><strong>VulnStamp</strong> · Built with <code>@primuslabs/zktls-core-sdk</code> v0.3.9 &amp; <code>IPrimusZKTLS</code></span>
+    <span>Real cryptographic verification only · Zero fabricated signatures</span>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
