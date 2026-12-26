@@ -2,6 +2,10 @@
 
 **Powered by Primus Labs zkTLS (`@primuslabs/zktls-core-sdk` v0.3.9 WASM `proxytls` + Solidity `IPrimusZKTLS`)**
 
+- **Live Production App:** [https://vulnstamp.vercel.app](https://vulnstamp.vercel.app)
+- **GitHub Repository:** [https://github.com/0xBitzz/vulnstamp](https://github.com/0xBitzz/vulnstamp)
+- **Submission Portfolio PDF:** [`docs/VulnStamp-Primus-Builder-Submission.pdf`](./docs/VulnStamp-Primus-Builder-Submission.pdf)
+
 VulnStamp converts live HTTPS vulnerability intelligence responses from **FIRST.org (EPSS)**, **NIST NVD v2.0 + CISA KEV**, **GitHub Security Advisories (GHSA)**, and **Google OSV.dev** into independently verifiable, ECDSA-signed cryptographic receipts—paired with a deterministic **Cyber-Insurance & Regulatory Remediation SLA Verdict Engine**.
 
 ---
