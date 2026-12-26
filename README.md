@@ -4,6 +4,8 @@
 
 - **Live Production App:** [https://vulnstamp.vercel.app](https://vulnstamp.vercel.app)
 - **GitHub Repository:** [https://github.com/0xBitzz/vulnstamp](https://github.com/0xBitzz/vulnstamp)
+- **Base Sepolia Registry Contract:** [`0xC3f8Aaeb8d7eEa7e68789a1079b9AF7316f5fcA7`](https://sepolia.basescan.org/address/0xC3f8Aaeb8d7eEa7e68789a1079b9AF7316f5fcA7)
+- **On-Chain Anchor Tx (`CVE-2024-21762`):** [`0xac7f0af0...c1e1b`](https://sepolia.basescan.org/tx/0xac7f0af0cb181896fa016f2c5d4ad5e8fffa815dbe6dfa6d9f0a07c7354c1e1b)
 - **Submission Portfolio PDF:** [`docs/VulnStamp-Primus-Builder-Submission.pdf`](./docs/VulnStamp-Primus-Builder-Submission.pdf)
 
 VulnStamp converts live HTTPS vulnerability intelligence responses from **FIRST.org (EPSS)**, **NIST NVD v2.0 + CISA KEV**, **GitHub Security Advisories (GHSA)**, and **Google OSV.dev** into independently verifiable, ECDSA-signed cryptographic receipts—paired with a deterministic **Cyber-Insurance & Regulatory Remediation SLA Verdict Engine**.
